@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Editor — self-hosted preview</title>
+<link rel="stylesheet" href="dist/editor.bundle.css" />
+<style>
+  :root{
+    --ink:#1c2128; --ink-soft:#5b6572; --line:#e3e6ea; --paper:#f7f8fa;
+    --surface:#ffffff; --accent:#3454d1; --accent-soft:#eaeefb;
+    --mono:"JetBrains Mono", Consolas, monospace;
+    --ui:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --serif:"Source Serif 4", Georgia, serif;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--ui); }
+  .wrap{ max-width: 860px; margin: 0 auto; padding: 56px 24px 100px; }
+  .eyebrow{ font-family:var(--mono); font-size:12.5px; letter-spacing:.06em; color:var(--accent); text-transform:uppercase; }
+  h1{ font-family:var(--serif); font-weight:700; font-size:2.4rem; margin:.35em 0 .2em; letter-spacing:-.01em; }
+  .lede{ color:var(--ink-soft); font-size:1.02rem; max-width:62ch; line-height:1.6; }
+  .badges{ display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .badge{ font-family:var(--mono); font-size:11.5px; background:var(--surface); border:1px solid var(--line); color:var(--ink-soft); padding:4px 9px; border-radius:99px; }
+  section{ margin-top:44px; }
+  .controls{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .btn{ font-family:var(--ui); font-size:13px; font-weight:500; padding:7px 13px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; }
+  .btn:hover{ border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+  .panel{ background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:16px; }
+  .panel-head{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); padding:9px 12px; border-bottom:1px solid var(--line); background:var(--paper); }
+  .panel-body{ font-family:var(--mono); font-size:12px; line-height:1.55; padding:12px; max-height:200px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  footer{ text-align:center; color:var(--ink-soft); font-size:.85rem; margin-top:60px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Self-hosted · zero CDN</div>
+  <h1>Editor</h1>
+  <p class="lede">Rich text + a real code editor (CodeMirror, One Dark theme, line numbers) — bundled entirely from npm dependencies via esbuild. Nothing loads from a CDN at runtime.</p>
+  <div class="badges">
+    <span class="badge">dist/editor.bundle.js</span>
+    <span class="badge">dist/editor.bundle.css</span>
+    <span class="badge">One Dark · line numbers · 23 languages</span>
+  </div>
+
+  <section>
+    <div class="controls">
+      <button class="btn" id="btnSample">Insert sample content</button>
+      <button class="btn" id="btnCode">Insert code block</button>
+      <button class="btn" id="btnClear">Clear</button>
+    </div>
+
+    <div id="editor"></div>
+    <input type="hidden" name="content" id="contentInput" />
+
+    <div class="panel">
+      <div class="panel-head">hidden input[name="content"] — clean, storable HTML</div>
+      <div class="panel-body" id="outHtml">(empty)</div>
+    </div>
+  </section>
+
+  <footer>Built on Quill + CodeMirror 6 — bundled locally, no external requests.</footer>
+</div>
+
+<script src="dist/editor.bundle.js"></script>
+<script>
+  const outHtml = document.getElementById("outHtml");
+  const editor = new Editor("#editor", { placeholder: "Write something…" });
+  editor.attachInput(document.getElementById("contentInput"));
+  editor.on("change", () => { outHtml.textContent = document.getElementById("contentInput").value || "(empty)"; });
+
+  editor.init().then(() => {
+    document.getElementById("btnSample").addEventListener("click", () => {
+      editor.setHTML(`
+        <h1>Welcome to Editor</h1>
+        <p>This is <strong>rich text</strong> with <em>formatting</em> and <a href="https://example.com">links</a>.</p>
+        <blockquote>Everything below is bundled locally — no CDN, no network calls.</blockquote>
+        <ul><li>Bulleted list item</li><li>Another item</li></ul>
+      `);
+    });
+    document.getElementById("btnCode").addEventListener("click", () => {
+      editor.insertCodeBlock('function greet(name) {\n  return "Hello, " + name + "!";\n}', "javascript");
+    });
+    document.getElementById("btnClear").addEventListener("click", () => editor.setHTML(""));
+  });
+</script>
+</body>
+</html>
